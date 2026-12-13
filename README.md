@@ -2,9 +2,9 @@
 
 Sergio Sanchez Treviño and Ruben A. Proaño, Rochester Institute of Technology, Department of Industrial and Systems Engineering
 
-This record holds the code, the Reddit comment IDs with their labels, and aggregate BRFSS tables for a comparison of COVID-19 vaccine hesitancy on Reddit (r/nyc) with the 2021 New York BRFSS survey for New York City. Gemini (`gemini-3.5-flash-lite`) labeled 24,617 r/nyc comments that mention a vaccine keyword (2021-01-10 to 2022-02-08) for vaccine stance, policy stance, stance holder and reasons, and the labels were scored against 200 hand-labeled comments.
+This contains codes, Reddit comment (with label) details and summary BRFSS tables to compare levels of vaccine hesitancy expressed in Reddit comments (r/nyc) with those of the 2021 New York BRFSS survey (for NYC). Gemini (`gemini-3.5-flash-lite`) labelled 24,617 comments from r/nyc (containing a vaccine related word) between 2021-01-10 and 2022-02-08 – giving information on vaccine, policy positions and who expressed these views and why. Labels were validated using 200 manually labelled comments.
 
-The comments were pulled from the Arctic Shift archive on 2026-09-15, with their parent comments added on 2026-09-16. The Gemini labeling run finished on 2026-11-12.
+Comments (and parent comments) were retrieved from the Arctic Shift website on 2026-09-15 and 2026-09-16 respectively. Gemini labelling completed on 2026-11-12.
 
 ## What is in the record
 
@@ -16,9 +16,9 @@ The comments were pulled from the Arctic Shift archive on 2026-09-15, with their
 | BRFSS NYC respondents counted by month, Table 1 and model scores | |
 | Validation scores, confusion matrices, figures and summary tables | |
 
-Reddit text is not redistributed. `code/reddit/nyc_vh_reddit_collector.py` repeats the pull from the Arctic Shift archive (same subreddit, keywords and dates), and Arctic Shift's `/api/comments/ids` endpoint returns any comment by its ID. The BRFSS 2021 New York file was provided by the New York State Department of Health.
+Reddit comments are not re-distributed. `code/reddit/nyc_vh_reddit_collector.py` re-retrieves comments (same subreddit, keywords and time period) from Arctic Shift. Arctic Shift provides the facility to retrieve comments using their unique IDs (`/api/comments/ids`). The 2021 New York BRFSS file was supplied by the New York State Department of Health.
 
-Files that cannot be shared (the Reddit pull, the BRFSS source files and the respondent table built from them) go in an `external/` folder at the top of the repository. The code reads from and writes to that folder; it is not part of this record.
+Non-shareable information (including retrieved Reddit comments, BRFSS files and derived table of BRFSS respondents) is stored in a top-level `external/` directory. Code accesses and saves information to and from this directory – this information is not included in this record.
 
 ## Folder contents
 
@@ -73,21 +73,21 @@ results/
 | `VH_scale` | 1-7 BRFSS-style intent, only when the author states their own status or intent |
 | `labeled_by_model`, `prompt_version` | model, and a fingerprint of the prompt and codebook (`b11a154b`). `(not sent: no own text)` marks a quote-only comment coded None without a request |
 
-The analysis set drops the `is_likely_bot` and `low_confidence_match` rows, and "stance-bearing" also drops `None`.
+For analysis, rows with `is_likely_bot` and/or `low_confidence_match` were removed. For the stance-bearing subset, comments with a vaccine stance of `None` were also removed.
 
-`data/human_labels_200.csv` has `hand_sample_no`, `comment_id`, `A_vaccine_stance`, `B_policy`, `C_stance_holder`, `D_reason` (one reason, compared with either Gemini reason field) and `other_flags` (sarcasm). The comments are the first 200 of a seeded (seed 28) random sample of the pull.
+`data/human_labels_200.csv` contains `hand_sample_no`, `comment_id`, `A_vaccine_stance`, `B_policy`, `C_stance_holder`, `D_reason` (single reason – compared with either of Gemini's reason fields) and `other_flags` (sarcasm). Comments are the first 200 comments from a randomly selected (seed = 28) subset of those retrieved.
 
-`results/tables/brfss_nyc_monthly.csv` counts the NYC respondents to the BRFSS vaccination-intent item by interview month: `n_respondents`, `n_willing`, `n_not_willing` (Unsure + Unwilling) and `not_willing_share`. It covers February 2021 to January 2022; January 2021, with 15 NYC respondents, is left out (see Ethics and data use).
+`results/tables/brfss_nyc_monthly.csv` provides statistics for the number of NYC BRFSS respondents who answered the BRFSS vaccination intention question – split into willing (`n_willing`), not willing (`n_not_willing`, unsure + unwilling) and proportion not willing (`not_willing_share`), out of `n_respondents`. Data is provided for months from Feb 2021 to Jan 2022. Jan 2021 (with 15 NYC respondents) was excluded (see Ethics and data use).
 
-## Labeling
+## Labelling
 
-Gemini `gemini-3.5-flash-lite` labeled 25 comments per request at temperature 0. Each comment was sent with its post, its parent comment and any quoted text, and only the author's own words were labeled. All 24,617 comments have labels. The prompt is `code/reddit/prompt.txt`; its fingerprint, together with the codebook, is the `prompt_version` value `b11a154b`. Class names (Willing / Unsure / Unwilling) match the BRFSS intent scale at 1-2 / 3-5 / 6-7.
+Gemini (`gemini-3.5-flash-lite`) labelled 25 comments at a time (temperature 0). For each comment, both the post and parent comment were provided to Gemini along with any text quoted from comments. Only text written by the comment author was labelled. All 24,617 comments were labelled. The labelling prompt is given in `code/reddit/prompt.txt`. Along with the codebook, this defines `prompt_version` (`b11a154b`). Vaccine stance classes (Willing, Unsure, Unwilling) correspond to BRFSS intention categories (1-2, 3-5, 6-7).
 
-The prompt's categories and rules come from Sergio Sanchez Treviño's knowledge of how vaccine hesitancy shows up on r/nyc, built over hours of reading the subreddit's vaccine threads.
+The prompt and labelling guidelines were developed by Sergio Sanchez Treviño based on his understanding of patterns of vaccine hesitancy comments on r/nyc (developed through extensive reading of relevant threads).
 
 ## Validation
 
-The 200 validation comments (`data/human_labels_200.csv`) come from a fully random sample of the pull, and one annotator, Sergio Sanchez Treviño, labeled all of them. With a single annotator, inter-annotator agreement could not be assessed, so the kappa below is Gemini's agreement with him.
+The 200 comments used for validation (`data/human_labels_200.csv`) were randomly selected from the retrieved comments. All were labelled by one person (Sergio Sanchez Treviño). As only one person labelled these comments, inter-rater reliability could not be analysed. Instead, below we show agreement between Gemini and this person.
 
 | | Precision | Recall | F1 | n (human) |
 |---|---|---|---|---|
@@ -97,30 +97,30 @@ The 200 validation comments (`data/human_labels_200.csv`) come from a fully rand
 | None | 0.47 | 0.69 | 0.56 | 26 |
 | Unsure + Unwilling | 0.85 | 0.71 | 0.77 | 24 |
 
-Stance accuracy is 0.81 (Cohen's kappa 0.55), policy accuracy 0.77 (macro F1 0.76, kappa 0.67), and reason match F1 0.82. With 8 to 16 hand-labeled comments in each minority class, one comment moves a per-class F1 by about 0.1.
+Accuracy of stance labelling was 0.81 (Cohen's Kappa 0.55). Policy labelling accuracy was 0.77 (macro F1 0.76; Kappa 0.67). Reason matching achieved F1 = 0.82. Each minority class has only 8 to 16 manually labelled comments, so a single comment changes the per-class F1 score by around 0.1.
 
-## Reproducing
+## To reproduce
 
-1. `pip install -r requirements.txt` (Python 3.13). These are the package versions the deposited results were made with.
-2. Pull the comments (optional; needed only to re-label or for the author-level view in step 5): `python code/reddit/nyc_vh_reddit_collector.py`. It writes `external/nyc_vh_comments.csv` and `external/nyc_vh_parent_posts.csv`.
-3. Draw the hand-labeling sample (optional): `python code/reddit/select_label_sample.py` writes `external/label_sample_seed28_n400.xlsx`, a labeling workbook of the 400 sampled comments; `data/human_labels_200.csv` labels the first 200.
-4. Label (optional): set `GEMINI_API_KEY`, then run `python code/reddit/gemini_reddit_labeling_pipeline.py`. It writes to `external/labels/`; `reddit_vh_labels.csv` and the three validation files there have the same layout as `data/reddit_vh_labels.csv` and `results/validation/`. API access came through Google Workspace for Education Plus, which allowed 500 requests a day, so a full run (about 985 requests) needs two days of quota; running the script again continues from its checkpoint. Gemini does not return exactly the same labels on every run, even at temperature 0.
-5. BRFSS: put the source files listed in `code/brfss/README.md` in `external/` and run `code/brfss/brfss_cleaning_and_models.ipynb`. It writes `external/BRFSS_JH.csv`, the model tables, Table 1 and `results/brfss_visuals/`.
+1. Install packages (Python 3.13) using `pip install -r requirements.txt` – these are the versions used to produce the submitted results.
+2. [Optional] To re-label comments (and/or obtain author details – see step 6 below), run `python code/reddit/nyc_vh_reddit_collector.py`. This saves retrieved comments to `external/nyc_vh_comments.csv` and parent posts to `external/nyc_vh_parent_posts.csv`.
+3. [Optional] To select comments for manual labelling, run `python code/reddit/select_label_sample.py` which saves a spreadsheet (`external/label_sample_seed28_n400.xlsx`) containing the randomly selected 400 comments for labelling. The first 200 comments are labelled and saved in `data/human_labels_200.csv`.
+4. [Optional] To label comments, set the `GEMINI_API_KEY` and run `python code/reddit/gemini_reddit_labeling_pipeline.py`. Output files are saved in `external/labels/`. Files `reddit_vh_labels.csv` and the three validation files have the same structure as `data/reddit_vh_labels.csv` and `results/validation/`. Note that Gemini does not always produce identical labels across different runs (even when using temperature 0). API access was via Google Workspace for Education Plus (allowing 500 calls/day). Therefore, to perform a complete run (around 985 calls), you would need two days' allowance. Subsequent runs of the labelling script pick up from where a previous run left off. See above for more details on Gemini labelling.
+5. BRFSS: Place BRFSS source files (see `code/brfss/README.md`) in `external/`. Then run `code/brfss/brfss_cleaning_and_models.ipynb` to process them. Output files saved include `external/BRFSS_JH.csv` (along with model output tables and Table 1) and `results/brfss_visuals/`.
+
+   Note that scores for Decision Tree and Random Forest models are generated using the data on which the models were trained (as described in the paper). Only 8 Unsure and 9 Unwilling NYC respondents would be available for testing if a 20% test split was used – therefore treat these models' scores as in-sample maximums. Other models are tested on a separate 20% of data.
+
+   SMOTE+Random Forest scores also depend on the maths library used by NumPy, not only on package versions. Using Anaconda (Windows, MKL) produced the scores submitted. Using the same packages (on Linux, OpenBLAS) produced different scores – NYC macro F1 for Unwilling (4-7) was 0.53 (rather than 0.57) and for Unwilling (5-7) was 0.58 (rather than 0.47). All other numbers in `results/` were reproduced identically.
 6. Analysis: run `code/trends_and_brfss_comparison.ipynb`. It needs `external/BRFSS_JH.csv` from step 5; `external/nyc_vh_comments.csv` from step 2 is optional and adds comment authors. It writes the figures, the Reddit and BRFSS monthly tables and `results/summary_numbers.txt`. Without the BRFSS file, `results/tables/brfss_nyc_monthly.csv` holds the monthly NYC series the comparison uses.
 
 ## Notes on use
 
 Reddit counts describe comments, not people, and the comments are not a representative sample of New York City residents. Upvote counts were collected once and reflect that moment.
 
-In `brfss_model_results.csv`, Decision Tree and Random Forest are scored on the rows they were fit on, as in the paper. A 20% NYC test split would hold only 8 Unsure and 9 Unwilling respondents, so read those two models' scores as in-sample upper bounds. The other four models are scored on a held-out 20%.
-
-SMOTE + Random Forest also depends on the math library under NumPy. The deposited scores come from Anaconda on Windows (MKL); the same package versions on Linux (OpenBLAS) give NYC macro F1 0.53 instead of 0.57 for Unwilling (4-7) and 0.58 instead of 0.47 for Unwilling (5-7). Every other number in `results/` reproduces exactly.
-
 ## Ethics and data use
 
-The Reddit comments are public posts read from an archive. Nobody was contacted and no private information was used, so this part of the study falls outside the federal definition of human-subjects research (45 CFR 46.102(e)) and was not submitted for IRB review. The record shares each comment's ID with its labels, so anyone can check a label against the comment it was given to, while the text and usernames stay on Reddit and Arctic Shift.
+Publicly available Reddit comments were accessed (from an archived source). No individuals were contacted and no private information was used – therefore this aspect of our work does not meet the criteria for federally defined human subject research (45 CFR 46.102(e)) and was not submitted for ethics (IRB) review. Here, comment IDs are provided alongside labelled outputs – enabling anyone to verify a labelled comment against the original Reddit comment. Comment text and user names remain on Reddit and at Arctic Shift.
 
-No BRFSS respondent-level data is included. NYS DOH does not allow BRFSS estimates from fewer than 6 respondents or out of fewer than 50, so every BRFSS share and percentage in this record meets both limits. Some Table 1 groups are combined for that reason, and January 2021 is left out of the monthly BRFSS series.
+No individual level BRFSS data is provided. The NYS DOH does not allow BRFSS estimates based on fewer than 6 respondents – and further requires that estimates be calculated out of 50 or more respondents. All BRFSS shares and percentages presented here comply with both restrictions. Consequently some groupings were merged for Table 1. As noted above, data for Jan 2021 (with 15 NYC respondents) was excluded from the monthly BRFSS time series.
 
 ## License and citation
 
