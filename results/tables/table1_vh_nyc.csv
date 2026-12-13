@@ -1,0 +1,29 @@
+﻿characteristic,level,total_n,total_pct,willing_n,unsure_n,unwilling_n,willing_pct,unsure_pct,unwilling_pct,pct_unwilling,p,test,missing
+Total,,1608,100.0,1340,163,105,83.3,10.1,6.5,6.5,,,0
+Sex,Female,891,55.4,737,87,67,55.0,53.4,63.8,7.5,0.186,chi-square,0
+Sex,Male,717,44.6,603,76,38,45.0,46.6,36.2,5.3,,,
+Age group,18–34,330,21.1,228,65,37,17.5,41.1,36.3,11.2,<0.001,chi-square,47
+Age group,35–54,490,31.4,389,60,41,29.9,38.0,40.2,8.4,,,
+Age group,55+,741,47.5,684,33,24,52.6,20.9,23.5,3.2,,,
+Race,White,678,46.3,599,48,31,48.8,33.6,33.3,4.6,<0.001,chi-square,145
+Race,Black,427,29.2,329,58,40,26.8,40.6,43.0,9.4,,,
+Race,"Asian, Native American, Pacific Islander or other",358,24.5,299,37,22,24.4,25.9,23.7,6.1,,,
+Education,Less than high school,179,11.2,141,25,13,10.6,15.5,12.6,7.3,<0.001,chi-square,13
+Education,High school graduate,367,23.0,278,53,36,20.9,32.9,35.0,9.8,,,
+Education,Some college,328,20.6,270,31,27,20.3,19.3,26.2,8.2,,,
+Education,College graduate or above,721,45.2,642,52,27,48.2,32.3,26.2,3.7,,,
+Household income,"Below $25,000",278,22.7,231,32,15,22.5,25.0,22.7,5.4,0.007,chi-square,386
+Household income,"$25,000–$49,999",343,28.1,272,47,24,26.5,36.7,36.4,7.0,,,
+Household income,"$50,000–$99,999",332,27.2,279,36,17,27.1,28.1,25.8,5.1,,,
+Household income,"$100,000 and above",269,22.0,246,13,10,23.9,10.2,15.2,3.7,,,
+Marital status,Married,580,36.8,503,52,25,38.2,32.7,24.5,4.3,<0.001,chi-square,30
+Marital status,Unmarried couple,105,6.7,87,12,6,6.6,7.5,5.9,5.7,,,
+Marital status,Never married,496,31.4,378,66,52,28.7,41.5,51.0,10.5,,,
+Marital status,Divorced or separated,243,15.4,208,23,12,15.8,14.5,11.8,4.9,,,
+Marital status,Widowed,154,9.8,141,6,7,10.7,3.8,6.9,4.5,,,
+"Has child (answered child VH), yes",,392,24.4,299,58,35,22.3,35.6,33.3,8.9,<0.001,chi-square,0
+"Flu shot (past 12 months), yes",,765,48.1,708,39,18,53.4,24.5,17.1,2.4,<0.001,chi-square,19
+"Chronic health complications, yes",,1058,65.8,915,81,62,68.3,49.7,59.0,5.9,<0.001,chi-square,0
+"Exercise (past 30 days), yes",,1159,72.3,980,107,72,73.4,65.6,68.6,6.2,0.076,chi-square,5
+"Smoked 100+ cigarettes, yes",,542,34.2,469,33,40,35.5,20.4,38.1,7.4,<0.001,chi-square,21
+"Marijuana use (past 30 days), yes",,173,10.8,128,18,27,9.6,11.0,25.7,15.6,<0.001,chi-square,0
