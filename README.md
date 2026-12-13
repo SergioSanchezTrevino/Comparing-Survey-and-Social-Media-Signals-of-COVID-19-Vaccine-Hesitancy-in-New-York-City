@@ -1,6 +1,6 @@
 # Comparing Survey and Social Media Signals of COVID-19 Vaccine Hesitancy in New York City: BRFSS and LLM-Labeled Reddit Comments
 
-Sergio Sanchez Treviño and Ruben A. Proaño, Rochester Institute of Technology, Department of Industrial and Systems Engineering
+Sergio Sanchez Treviño, Rochester Institute of Technology, Department of Industrial and Systems Engineering
 
 This contains codes, Reddit comment (with label) details and summary BRFSS tables to compare levels of vaccine hesitancy expressed in Reddit comments (r/nyc) with those of the 2021 New York BRFSS survey (for NYC). Gemini (`gemini-3.5-flash-lite`) labelled 24,617 comments from r/nyc (containing a vaccine related word) between 2021-01-10 and 2022-02-08 – giving information on vaccine, policy positions and who expressed these views and why. Labels were validated using 200 manually labelled comments.
 
@@ -115,6 +115,10 @@ Accuracy of stance labelling was 0.81 (Cohen's Kappa 0.55). Policy labelling acc
 ## Notes on use
 
 Reddit counts describe comments, not people, and the comments are not a representative sample of New York City residents. Upvote counts were collected once and reflect that moment.
+
+## Use of AI tools
+
+Gemini was used only to label comments, as described above; the 200 validation labels were assigned by hand. AI assistants (Claude, Anthropic) were used to help write and clean the code and documentation, which the author thoroughly reviewed.
 
 ## Ethics and data use
 
