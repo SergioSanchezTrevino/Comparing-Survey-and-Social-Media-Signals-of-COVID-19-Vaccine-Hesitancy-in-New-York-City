@@ -1,8 +1,8 @@
 # BRFSS (New York 2021)
 
-`brfss_cleaning_and_models.ipynb` turns the New York State 2021 BRFSS respondent file into the table used in the paper, fits the vaccine-hesitancy models, builds Table 1 and draws the BRFSS charts. Each section works on the dataframe left by the section before it, so the notebook runs top to bottom with no intermediate files.
+This notebook (`brfss_cleaning_and_models.ipynb`) transforms the New York State BRFSS data into the table used within this paper. Models to analyse vaccine hesitancy are also fitted. Both Table 1 and BRFSS plots are produced. Each section uses the processed data frame produced by the previous section – no intermediate files are saved.
 
-No BRFSS data or other source data is included in this record. The notebook reads the files listed under Inputs from `external/` at the top of the repository and saves the finished respondent table once, as `external/BRFSS_JH.csv`, for `code/trends_and_brfss_comparison.ipynb`. That file has one row per survey respondent, so keep it out of any upload. Model results and Table 1 go to `results/tables/` and the charts to `results/brfss_visuals/`.
+Note that no BRFSS (or other source) data is stored within this submission. Rather, this notebook accesses the data files listed in the 'Inputs' section from `external/` (at the top of this repo) and stores just once the final processed BRFSS data-table (called `external/BRFSS_JH.csv`) for use by `code/trends_and_brfss_comparison.ipynb`. This table contains one row for each BRFSS survey participant – do not include this file when uploading. Results from fitting models and Table 1 are stored in `results/tables/` whilst BRFSS plots are stored in `results/brfss_visuals/`.
 
 ## Inputs (not included)
 
@@ -36,13 +36,17 @@ external/
 | `results/tables/table1_vh_nyc.docx` | Table 1, formatted |
 | `results/brfss_visuals/` | the charts in section 5 |
 
-In `BRFSS_JH.csv`, 10,540 respondents answered the vaccine-intention question (`VH_Num` not missing). 6,389 live in the five NYC counties (`is_NYC`), and 1,608 of them answered the question. Interviews run from 2021-01-10 to 2022-02-08.
+`BRFSS_JH.csv` holds 39,095 participants, of whom 10,540 responded to the vaccine intention question (`VH_Num` not missing). 6,389 participants reside in the 5 NYC counties (`is_NYC`), and 1,608 of them responded to the question. Surveys were conducted between 2021-01-10 and 2022-02-08.
 
 ## 1. Cleaning
 
-ZIP codes. `ZIPCODE1` becomes a string, left-padded with zeros to 5 digits.
+### ZIP code
 
-Survey variables. Most get a text version and a numeric version, and yes / no numeric versions use +1 / -1.
+`ZIPCODE1` is converted to a string and padded with leading zeros to make it 5 digits in length.
+
+### Survey data
+
+Most variables are converted to both text and numeric form. Yes/no variables are converted to +1 and -1 respectively.
 
 | Output column(s) | BRFSS variable | Rule |
 |---|---|---|
@@ -74,27 +78,35 @@ Vaccine-intention groupings, all from `VH_Num`:
 | `VH_BinNum` | From `VH_Bin3`: Willing = 1, Unwilling = -1 |
 | `VH_Unsure` | 1, 2, 6, 7 Decided; 3, 4, 5 Unsure |
 
-Political polarity, from `NYVotes2020.csv`. Left votes are Biden/Harris on the DEM and WOR lines, right votes are Trump/Pence on the REP and CON lines, and `Political Polarity Score` = (Right - Left) / (Left + Right), so -1 is all Left and +1 all Right (observed range -0.752 to 0.465). The county code is the last three digits of the county FIPS code, joined to respondents on `CTYCODE2`; 2,360 respondents have no match.
+### Political polarity
 
-Social vulnerability. The SoVI tract file is joined to the crosswalk on `GEOID10` = `TRACT`. `Average_County_SVI` is the mean `SOVI0610NY` over each county's tract-ZIP rows, joined on `CTYCODE2`. For `Average_Zip_SVI`, `SOVI0610NY` is averaged by ZIP and tract and duplicate ZIPs are dropped keeping the first row, so each ZIP takes the value of the first tract listed for it; it is joined on `ZIPCODE1`, and 3,810 respondents have no ZIP match. `is_NYC` is true when `COUNTYFP10` is 5, 47, 61, 81 or 85 (Bronx, Kings, New York, Queens, Richmond).
+Data is obtained from `NYVotes2020.csv`. Left leaning voters voted for Biden/Harris (DEM and WOR party lines) and right leaning for Trump/Pence (REP and CON party lines). `Political Polarity Score` is (Right – Left)/(Left + Right). Hence -1 indicates all left leaning and +1 all right leaning (observed scores ranged from -0.752 to +0.465). County codes (last 3 digits of county FIPS code) are merged to participants using `CTYCODE2`. 2,360 participants did not find a matching county.
 
-The columns in `new_cols_list` are kept, which adds four raw columns passed through unchanged (`VAXHREASON`, `VAXHDECIDE`, `VAXHESITCH`, `VAXHREASONCH`). `Race_Cat` and `Marital Status` are one-hot encoded (`Race_Cat_*` includes `Race_Cat_nan`; a missing marital status becomes `Marital Status_Unknown`).
+### Social vulnerability
 
-## 2. COVID-NET hospitalization rates and Johns Hopkins vaccine doses
+SoVI data for tracts is merged with the crosswalk on `GEOID10` = `TRACT`. `Average_County_SVI` is calculated as the average of `SOVI0610NY` across all tract-ZIP entries for each county (again merged on `CTYCODE2`). `Average_Zip_SVI` is calculated by averaging `SOVI0610NY` values for each ZIP code and tract pair. Duplicate ZIP codes are removed (keeping the first entry) so each ZIP code takes the value associated with the first tract for that ZIP. This is merged with participants on `ZIPCODE1` – 3,810 participants did not find a matching ZIP code. `is_NYC` is true if `COUNTYFP10` equals 5, 47, 61, 81 or 85 (Bronx, Kings, New York, Queens and Richmond counties).
 
-COVID-NET rows are kept where `State` is "New York" and `Race_Label`, `Sex_Label` and `AgeCategory_Legend` are all "All". `LastMonth_Rate_Sum` is the 28-day rolling sum of `WeeklyRate`, including the current week.
+Columns specified in `new_cols_list` are retained. Four original variables (`VAXHREASON`, `VAXHDECIDE`, `VAXHESITCH` and `VAXHREASONCH`) are not transformed. `Race_Cat` and `Marital Status` are converted to dummy variables (note `Race_Cat_*` includes `Race_Cat_nan`). Missing marital status is converted to `Marital Status_Unknown`.
 
-`VH_3Class` from `VH_Num`: 1, 2 Willing (8,653 respondents); 3, 4, 5 Unsure (784); 6, 7 Unwilling (1,103).
+## 2. COVID-NET and Johns Hopkins vaccination data
 
-`Weekend_Date` is the Saturday on or after the interview date. COVID-NET is merged on it, adding `_WeekendDate`, `WeeklyRate`, `CumulativeRate` and `LastMonth_Rate_Sum`.
+Only COVID-NET rows with `State` = 'New York' are retained. Additionally, `Race_Label`, `Sex_Label` and `AgeCategory_Legend` must all be 'All'. `LastMonth_Rate_Sum` is the sum (over the last 28 days inclusive of the current week) of `WeeklyRate`.
 
-Johns Hopkins doses: rows with `Province_State` = "New York" are reshaped to one row per date, non-numeric doses become 0, and dates are kept from 2021-01-09 to 2022-02-09. `Doses In Day` is the day's cumulative `Doses` minus the previous day's. The New York data has one row per date, so these are statewide totals. Merged onto respondents: `Weekly Doses` (sum of `Doses In Day` by `Weekend_Date`), `Doses_Last_30_Days` (30-day rolling sum of `Doses In Day`, on `Date`), and `Doses` and `Doses In Day` (on `Date`).
+From `VH_Num`, three groups (`VH_3Class`) are formed for analysing vaccine hesitancy intention: 1,2 Willing (8,653 participants); 3,4,5 Unsure (784); and 6,7 Unwilling (1,103).
 
-Reason for hesitancy. `VAXH_Reason` labels `VAXHREASON` codes 1-10 and 99 ("Never get vaccines/don't believe in vaccines", "Worried about safety of the vaccine", ..., "Some other reason", "Refused/Prefer not to answer") and is one-hot encoded into 12 `VAXHREASON_<label>` columns, including `VAXHREASON_nan`. 1,483 respondents have a `VAXHREASON` value; the 46 coded 77 or 0 have no label.
+`Weekend_Date` identifies the Saturday on or after the survey date. COVID-NET data is merged using this variable to add columns `_WeekendDate`, `WeeklyRate`, `CumulativeRate` and `LastMonth_Rate_Sum`.
+
+### Johns Hopkins
+
+Rows where `Province_State` = 'New York' are restructured to provide one row per date. Non-numeric data for doses is replaced with zero. Dates range from 2021-01-09 to 2022-02-09. `Doses In Day` is defined as the difference between cumulative `Doses` for consecutive days. As there is one row per date for New York data, these represent state-wide statistics. Respondents are then merged with data showing: `Weekly Doses` (total `Doses In Day` grouped by `Weekend_Date`); `Doses_Last_30_Days` (rolling 30 day total of `Doses In Day`, merged on `Date`); and `Doses` and `Doses In Day` (merged on `Date`).
+
+### Reason for vaccine hesitancy
+
+`VAXH_Reason` labels the codes for `VAXHREASON` (1-10 and 99 – Never get vaccines/don't believe in vaccines; Worried about safety of vaccine; …; Some other reason; Refused/Prefer not to answer) and is converted into 12 `VAXHREASON_` dummy variables (including `VAXHREASON_nan`). Of the 1,483 participants with a `VAXHREASON` value, the 46 with code 77 or 0 did not receive a category.
 
 ## 3. Models
 
-Respondents with `VH_Num` and `AGE` 18 or over (10,253; 1,561 in NYC), then complete cases on the features: education, sex, flu shot, income, exercise, alcohol, smoking, age, political polarity, ZIP SVI, insurance, chronic health issues, `LastMonth_Rate_Sum`, `Doses_Last_30_Days`, and the race and marital-status dummies. Each scenario (NYC: `VH_Unsure`, `VH_Bin2`, `VH_Bin3`, `VH_3Class`; State: `VH_Unsure`, `VH_Bin2`) is fit with six models, all with seed 28:
+Participants aged 18+ with both `VH_Num` and `AGE` (10,253 total; 1,561 in NYC) are selected. Participants missing any of the model inputs (education level, sex, flu vaccination, income, exercise habits, alcohol consumption, smoking status, age, political polarity, ZIP code social vulnerability index, insurance, presence of long-term health problems, `LastMonth_Rate_Sum` and `Doses_Last_30_Days` along with dummy variables for race and marital status) are then removed. Six models are fitted for each of the following scenarios (NYC: `VH_Unsure`, `VH_Bin2`, `VH_Bin3` and `VH_3Class`; State: `VH_Unsure` and `VH_Bin2`). All models use random seed 28.
 
 | Model | Settings | Scored on |
 |---|---|---|
@@ -105,15 +117,15 @@ Respondents with `VH_Num` and `AGE` 18 or over (10,253; 1,561 in NYC), then comp
 | Lasso logistic regression | L1, liblinear, balanced class weights, C = 0.5; binary targets only | 20% test split |
 | Linear SVC | linear kernel | 20% test split |
 
-The split is stratified 80/20. Logistic regression and SVC use features scaled on the training rows.
+Stratified (80/20) train/test splits are used. Logistic regression and SVC models standardise variables using only training data.
 
-Decision Tree and Random Forest are scored on all rows, as in the paper. A 20% NYC test split would hold only 8 Unsure respondents (`VH_Unsure`) and 9 Unwilling (`VH_Bin2`), too few to score the minority class, so read those two models' scores as in-sample upper bounds.
+Decision Tree and Random Forest models are trained and scored on all data (as in the paper). However, a 20% NYC test set only contains 8 Unsure participants (`VH_Unsure`) and 9 Unwilling participants (`VH_Bin2`) – too few to effectively assess the minority group. Therefore, consider these two models' in-sample scores as an upper limit of their performance.
 
-SMOTE + Random Forest depends on the math library under NumPy as well as on package versions. The deposited scores come from the versions in `requirements.txt` on Windows (Anaconda, MKL). The same versions on Linux (OpenBLAS) give NYC macro F1 0.53 instead of 0.57 for `VH_Bin2` and 0.58 instead of 0.47 for `VH_Bin3`; every other score matches.
+SMOTE + Random Forest scores depend on both the maths library used by NumPy and specific package versions. The scores submitted relate to the package versions detailed in `requirements.txt` (Windows – Anaconda and MKL). Using the same package versions (Linux – OpenBLAS) yields different results for NYC – macro F1 scores of 0.53 rather than 0.57 for `VH_Bin2` and 0.58 rather than 0.47 for `VH_Bin3`. All other scores are identical.
 
 ## 4. Table 1
 
-NYC respondents who answered the vaccine-intention item (N = 1,608): Willing 1,340, Unsure 163, Unwilling 105. Counts are unweighted, with column percentages within each class and `pct_unwilling` as the row percentage. `AGE` holds 7 or 9 (refused / don't know) for 47 respondents, who are missing in the age rows. Education collapses to four levels and income to four; marital status `Relationship` is "Unmarried couple". NYS DOH does not allow BRFSS estimates from fewer than 6 respondents or out of fewer than 50, so race groups other than White and Black are combined, as are divorced and separated, and household incomes of $100,000 and above. "Has child" means the respondent answered the child vaccine-intention question, and "Chronic health complications" is `Chronic_Health_Issues`. Race is `Race_Cat`, with no separate Hispanic category. Refused, don't know and not asked are left out of each row's percentages (the `missing` column). p-values are Pearson chi-square across the three classes; the code switches to a 10,000-permutation p-value (seed 28) when more than 20% of expected counts are below 5, which no row needs after the groupings above. There is no correction for multiple comparisons. `results/tables/table1_vh_nyc.docx` is the formatted version.
+Of the NYC participants who responded to the vaccine intention question (1,608), 1,340 were Willing, 163 Unsure and 105 Unwilling. Data is unweighted. Percentages shown for each category are within-group (column) percentages. `pct_unwilling` shows the row-wise percentage of unwilling participants. For 47 participants, `AGE` was recorded as 7 or 9 (refused / don't know) – these were excluded from age group analysis. Education and income are summarised into 4 categories each. Marital status `Relationship` was coded as 'Unmarried couple'. Note that NYS DOH does not permit BRFSS estimates based on fewer than 6 participants, or out of fewer than 50 participants. Hence, race categories other than White and Black were merged together. Separately, divorced and separated participants were also merged. Finally, those with household incomes of $100k+ were grouped. Has child refers to whether participants responded to the child vaccine intention question. Chronic health complications refers to `Chronic_Health_Issues`. Race is `Race_Cat`, with no separate Hispanic category. Refused, don't know and not asked are left out of each row's percentages (the `missing` column). p-values are Pearson chi-square across the three classes; the code switches to a 10,000-permutation p-value (seed 28) when more than 20% of expected counts are below 5, which no row needs after the groupings above. There is no correction for multiple comparisons. `results/tables/table1_vh_nyc.docx` is the formatted version.
 
 ## 5. BRFSS charts
 
