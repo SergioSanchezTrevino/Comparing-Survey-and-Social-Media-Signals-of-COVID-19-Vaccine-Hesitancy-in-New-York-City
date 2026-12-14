@@ -136,8 +136,9 @@ Saved to `results/brfss_visuals/`:
 | `01_vh_distribution_nyc.png`, `02_vh_distribution_state.png` | answers to `VAXHESIT` (1-7), NYC and New York State |
 | `03`-`10` | Decision Tree confusion matrix and feature importance for NYC `VH_Bin2`, State `VH_Bin2`, State `VH_Unsure` and NYC `VH_Unsure` |
 | `11_nyc_unsure_decision_tree.png` | the NYC `VH_Unsure` tree, with each node's split and predicted class |
+| `12_nyc_unwilling_decision_tree.png` | the NYC `VH_Bin2` tree (Willing vs Unwilling), with each node's split and predicted class |
 
-The trees are the section 3 Decision Trees, fit on all rows. Feature names are relabeled for the charts (for example `LastMonth_Rate_Sum` is "Hospitalization Rate (4-Wk Sum)"). The tree leaves out respondent counts because many leaves hold fewer than 6 respondents.
+The trees are the section 3 Decision Trees, fit on all rows. Feature names are relabeled for the charts (for example `LastMonth_Rate_Sum` is "Hospitalization Rate (4-Wk Sum)"). The trees leave out respondent counts because many leaves hold fewer than 6 respondents.
 
 ## Things to know when using `BRFSS_JH.csv`
 
