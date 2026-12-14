@@ -45,7 +45,7 @@ results/
   tables/                                reddit_weekly_metrics.csv, reddit_vs_brfss_monthly.csv, brfss_nyc_monthly.csv,
                                          bucketing_sensitivity.csv, brfss_model_results.csv, brfss_model_results_paper.csv,
                                          table1_vh_nyc.csv, table1_vh_nyc.docx
-  brfss_visuals/                         charts from step 4: VH distribution, confusion matrices, feature importance, decision tree
+  brfss_visuals/                         charts from step 4: VH distribution, confusion matrices, feature importance, decision trees
   reddit_brfss_comparison_visuals/       figures from step 5
   summary_numbers.txt                    corpus, levels, trends, label quality and engagement numbers from step 5
 ```
